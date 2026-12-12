@@ -1,0 +1,20 @@
+{
+  "dataset": "support_tickets_training_snapshot",
+  "owner": "data-platform",
+  "min_rows": 1500,
+  "columns": {
+    "ticket_id":  {"type": "str", "max_null_rate": 0.0},
+    "language":   {"type": "str", "max_null_rate": 0.0, "allowed": ["en", "hi", "te", "es"]},
+    "channel":    {"type": "str", "max_null_rate": 0.0, "allowed": ["email", "chat", "voice"]},
+    "text_len":   {"type": "int", "max_null_rate": 0.01},
+    "label":      {"type": "str", "max_null_rate": 0.0, "allowed": ["billing", "outage", "account", "refund", "other"]},
+    "created_at": {"type": "date", "max_null_rate": 0.0}
+  },
+  "freshness": {"column": "created_at", "max_age_days": 14},
+  "drift_columns": {
+    "language": "categorical",
+    "channel": "categorical",
+    "label": "categorical",
+    "text_len": "numeric"
+  }
+}

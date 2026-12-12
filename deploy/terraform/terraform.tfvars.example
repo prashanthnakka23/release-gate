@@ -1,0 +1,4 @@
+project_id = "my-gcp-project"
+image_repo = "asia-south1-docker.pkg.dev/my-gcp-project/models/ticket-router"
+# model_name, baseline_version, candidate_version and candidate_traffic_percent
+# come from traffic.auto.tfvars.json, written by: python gate.py <release> --tfvars deploy/terraform/traffic.auto.tfvars.json

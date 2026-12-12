@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+deploy/terraform/traffic.auto.tfvars.json
+deploy/terraform/decision.json
+deploy/terraform/terraform.tfvars
+out/

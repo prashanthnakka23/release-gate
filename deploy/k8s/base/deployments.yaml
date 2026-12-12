@@ -1,0 +1,49 @@
+# Two Deployments of the same model service, pinned to different versions.
+# Which one gets traffic is decided by the HTTPRoute weights, which the gate writes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-router-stable
+  labels: {app: ticket-router, track: stable}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: ticket-router, track: stable}
+  template:
+    metadata:
+      labels: {app: ticket-router, track: stable}
+    spec:
+      containers:
+        - name: model
+          image: registry.example.com/models/ticket-router:v13
+          ports: [{containerPort: 8080}]
+          env: [{name: MODEL_VERSION, value: v13}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-router-candidate
+  labels: {app: ticket-router, track: candidate}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ticket-router, track: candidate}
+  template:
+    metadata:
+      labels: {app: ticket-router, track: candidate}
+    spec:
+      containers:
+        - name: model
+          image: registry.example.com/models/ticket-router:v16
+          ports: [{containerPort: 8080}]
+          env: [{name: MODEL_VERSION, value: v16}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "2", memory: 2Gi}

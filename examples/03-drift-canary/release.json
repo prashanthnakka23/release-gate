@@ -1,0 +1,7 @@
+{
+  "model": "ticket-router",
+  "baseline_version": "v13",
+  "candidate_version": "v16",
+  "slice_column": "language",
+  "note": "Evals pass, but the training snapshot is far more chat-heavy than production's."
+}

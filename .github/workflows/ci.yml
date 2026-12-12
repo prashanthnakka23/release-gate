@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - run: python gate.py --demo
+      - name: examples are reproducible
+        run: |
+          python scripts/make_examples.py
+          git diff --exit-code examples/
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: render canary overlay
+        run: kubectl kustomize deploy/k8s/overlays/canary > rendered.yaml
+      - name: weights add up to 100
+        run: |
+          python - <<'PY'
+          import re
+          w = [int(x) for x in re.findall(r"weight: (\d+)", open("rendered.yaml").read())]
+          assert sum(w) == 100, w
+          print("weights", w)
+          PY
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t release-gate .
+      - run: docker run --rm release-gate

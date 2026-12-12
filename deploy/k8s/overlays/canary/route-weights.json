@@ -1,0 +1,25 @@
+{
+  "apiVersion": "gateway.networking.k8s.io/v1",
+  "kind": "HTTPRoute",
+  "metadata": {
+    "name": "ticket-router"
+  },
+  "spec": {
+    "rules": [
+      {
+        "backendRefs": [
+          {
+            "name": "ticket-router-stable",
+            "port": 80,
+            "weight": 90
+          },
+          {
+            "name": "ticket-router-candidate",
+            "port": 80,
+            "weight": 10
+          }
+        ]
+      }
+    ]
+  }
+}

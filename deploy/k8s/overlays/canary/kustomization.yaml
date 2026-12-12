@@ -1,0 +1,8 @@
+# route-weights.json is written by the gate:
+#   python gate.py examples/03-drift-canary --httproute deploy/k8s/overlays/canary/route-weights.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - path: route-weights.json

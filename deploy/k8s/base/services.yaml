@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-router-stable
+spec:
+  selector: {app: ticket-router, track: stable}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-router-candidate
+spec:
+  selector: {app: ticket-router, track: candidate}
+  ports: [{port: 80, targetPort: 8080}]

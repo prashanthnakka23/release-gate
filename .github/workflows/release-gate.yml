@@ -1,0 +1,60 @@
+name: release-gate
+
+# Runs the gate on any release directory a pull request adds or changes.
+# BLOCK fails the check. CANARY and PROMOTE pass, and the decision record plus
+# the Terraform traffic split are uploaded for the deploy job to apply.
+on:
+  pull_request:
+    paths: ["releases/**"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release directory to gate"
+        default: "examples/03-drift-canary"
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: find release directories
+        id: dirs
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$INPUT_RELEASE" ]; then
+            echo "list=$INPUT_RELEASE" >> "$GITHUB_OUTPUT"
+          else
+            list=$(git diff --name-only "$BASE_SHA" HEAD -- releases/ \
+              | awk -F/ 'NF>2 {print $1"/"$2}' | sort -u | tr '\n' ' ')
+            echo "list=$list" >> "$GITHUB_OUTPUT"
+          fi
+      - name: run gate
+        env:
+          DIRS: ${{ steps.dirs.outputs.list }}
+          AS_OF: ${{ inputs.release && '2026-12-01' || '' }}
+        run: |
+          mkdir -p out
+          status=0
+          for d in $DIRS; do
+            name=$(basename "$d")
+            args=("$d" --record "out/$name.decision.json" --tfvars "out/$name.auto.tfvars.json" --summary "$GITHUB_STEP_SUMMARY")
+            [ -n "$AS_OF" ] && args+=(--as-of "$AS_OF")
+            set +e; python gate.py "${args[@]}"; code=$?; set -e
+            if [ "$code" -eq 20 ]; then status=1; elif [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+          done
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-decisions
+          path: out/

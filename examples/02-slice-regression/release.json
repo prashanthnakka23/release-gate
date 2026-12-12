@@ -1,0 +1,7 @@
+{
+  "model": "ticket-router",
+  "baseline_version": "v13",
+  "candidate_version": "v15",
+  "slice_column": "language",
+  "note": "Overall accuracy is up 1.7 points. Hindi tickets got 9 points worse."
+}

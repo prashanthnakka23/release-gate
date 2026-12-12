@@ -1,0 +1,7 @@
+{
+  "model": "ticket-router",
+  "baseline_version": "v13",
+  "candidate_version": "v18",
+  "slice_column": "language",
+  "note": "Best accuracy of the lot. Writes almost 3x the output tokens and is slower."
+}
