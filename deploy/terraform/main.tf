@@ -1,6 +1,11 @@
 locals {
   baseline_revision  = "${var.model_name}-${var.baseline_version}"
   candidate_revision = "${var.model_name}-${var.candidate_version}"
+
+  # decision.json is written by the gate (--record). Absent on a plain validate.
+  decision_path = "${path.module}/decision.json"
+  has_decision  = fileexists(local.decision_path)
+  decision_sha  = local.has_decision ? filesha256(local.decision_path) : ""
 }
 
 resource "google_service_account" "model" {
@@ -82,8 +87,8 @@ resource "google_storage_bucket" "decisions" {
 }
 
 resource "google_storage_bucket_object" "decision_record" {
-  count  = fileexists("${path.module}/decision.json") ? 1 : 0
+  count  = local.has_decision ? 1 : 0
   bucket = google_storage_bucket.decisions.name
-  name   = "${var.model_name}/${var.candidate_version}/decision-${filesha256("${path.module}/decision.json")}.json"
-  source = "${path.module}/decision.json"
+  name   = "${var.model_name}/${var.candidate_version}/decision-${local.decision_sha}.json"
+  source = local.decision_path
 }
